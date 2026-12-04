@@ -14,6 +14,18 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: npm security audit (diagnostic only)
+        shell: bash
+        run: |
+          for scope in all production; do
+            echo "::group::npm audit ($scope)"
+            if [ "$scope" = production ]; then
+              npm audit --omit=dev --json || echo "Audit returned a nonzero status; inspect the JSON above."
+            else
+              npm audit --json || echo "Audit returned a nonzero status; inspect the JSON above."
+            fi
+            echo "::endgroup::"
+          done
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
